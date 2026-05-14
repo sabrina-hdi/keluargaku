@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keluargaku</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F2EEE8;--surface:#FDFAF6;--lift:#EAE5DC;
+  --border:rgba(60,45,20,.10);--border-md:rgba(60,45,20,.20);
+  --ink:#1E1C17;--muted:#5C5748;--faint:#A09880;
+  --gold:#B8874A;--gold-bg:#FBF4E8;--gold-glow:rgba(184,135,74,.22);--red:#C0392B;
+  --sg:#1D9E75;--sg-bg:#E0F4EC;--sg-txt:#0A4A35;
+  --jp:#6B5FD4;--jp-bg:#ECEAFC;--jp-txt:#2E2870;
+  --uk:#C0541A;--uk-bg:#FAE8DD;--uk-txt:#6B2A08;
+  --my:#B07D1A;--my-bg:#FAF0D8;--my-txt:#5C3D05;
+  --xx:#7A766A;--xx-bg:#EEEAE2;--xx-txt:#3A3830;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:Cormorant Garamond,serif;background:var(--bg);color:var(--ink)}
+.screen{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity .35s,transform .35s}
+.screen.out{opacity:0;pointer-events:none;transform:translateY(-14px)}
+.auth-card{width:min(420px,92vw);background:var(--surface);border:1px solid var(--border-md);border-radius:20px;padding:44px 42px 38px;box-shadow:0 16px 56px rgba(30,28,23,.12);max-height:92vh;overflow-y:auto}
+.auth-eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:10px}
+.auth-title{font-family:Cormorant Garamond,serif;font-size:28px;font-weight:400;line-height:1.25;margin-bottom:8px}
+.auth-sub{font-size:13px;color:var(--faint);line-height:1.6;margin-bottom:32px}
+.form-step{display:none}.form-step.active{display:block}
+.field{margin-bottom:14px}
+.field-label{display:block;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field-input{width:100%;padding:12px 15px;font-size:16px;font-family:Cormorant Garamond,serif;background:var(--lift);border:1px solid var(--border);border-radius:10px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.field-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+.field-input.shake{animation:shake .35s ease;border-color:var(--red)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+.field-error{font-size:12px;color:var(--red);margin-top:5px;min-height:17px}
+select.field-input{appearance:none;cursor:pointer}
+.btn-main{width:100%;padding:13px;margin-top:5px;font-size:14px;font-weight:600;font-family:Cormorant Garamond,serif;letter-spacing:.01em;background:var(--ink);color:#fff;border:none;border-radius:10px;cursor:pointer;transition:opacity .15s,transform .1s}
+.btn-main:hover{opacity:.85}.btn-main:active{transform:scale(.98)}
+.btn-ghost{width:100%;padding:11px;margin-top:8px;font-size:13px;font-weight:500;font-family:Cormorant Garamond,serif;background:transparent;color:var(--muted);border:1px solid var(--border-md);border-radius:10px;cursor:pointer;transition:all .15s}
+.btn-ghost:hover{background:var(--lift);color:var(--ink)}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--faint);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border-md)}
+.name-search{width:100%;padding:9px 13px;margin-bottom:10px;font-size:15px;font-family:Cormorant Garamond,serif;background:var(--lift);border:1px solid var(--border);border-radius:8px;color:var(--ink);outline:none}
+.name-search:focus{border-color:var(--gold)}.name-search::placeholder{color:var(--faint)}
+.name-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:260px;overflow-y:auto;padding-right:2px;margin-bottom:12px}
+.name-grid::-webkit-scrollbar{width:4px}.name-grid::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:4px}
+.name-item{display:flex;align-items:center;gap:9px;padding:9px 11px;background:var(--lift);border:1px solid var(--border);border-radius:9px;cursor:pointer;transition:all .15s}
+.name-item:hover{border-color:var(--gold);background:var(--gold-bg)}
+.name-item.sel{border-color:var(--gold);background:var(--gold-bg);box-shadow:0 0 0 3px var(--gold-glow)}
+.ni-av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:Cormorant Garamond,serif;font-size:12px;font-weight:600}
+.ni-name{font-size:12px;font-weight:500;color:var(--ink);line-height:1.3}
+.ni-sub{font-size:10px;color:var(--faint);margin-top:1px}
+.reg-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.reg-grid .field{margin-bottom:0}
+.reg-choice-btn{display:flex;align-items:center;gap:13px;padding:13px 15px;text-align:left;width:100%;background:var(--lift);border:1px solid var(--border);border-radius:11px;cursor:pointer;transition:all .15s;font-family:Cormorant Garamond,serif;margin-bottom:8px}
+.reg-choice-btn:hover{border-color:var(--gold);background:var(--gold-bg)}
+.reg-choice-btn.sel{border-color:var(--gold);background:var(--gold-bg);box-shadow:0 0 0 3px var(--gold-glow)}
+.rc-icon{font-size:17px;width:34px;height:34px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border)}
+.rc-title{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.rc-sub{font-size:11px;color:var(--faint)}
+.reg-note{font-size:12px;color:var(--muted);line-height:1.6;background:var(--lift);border-radius:8px;padding:10px 13px;border-left:3px solid var(--gold-bg)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .4s}
+#app.on{opacity:1;pointer-events:all}
+.topbar{height:54px;display:flex;align-items:center;gap:9px;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;z-index:20}
+.tb-brand{font-family:Cormorant Garamond,serif;font-size:17px;color:var(--ink);white-space:nowrap}
+.tb-brand em{color:var(--gold);font-style:italic}
+.tb-sep{width:1px;height:20px;background:var(--border-md)}
+.tb-search{font-size:15px;font-family:Cormorant Garamond,serif;padding:7px 12px;flex:1;max-width:200px;background:var(--lift);border:1px solid var(--border);border-radius:8px;color:var(--ink);outline:none}
+.tb-search:focus{border-color:var(--gold)}.tb-search::placeholder{color:var(--faint)}
+.tb-spacer{flex:1}
+.tb-btn{font-size:12px;font-weight:500;font-family:Cormorant Garamond,serif;padding:7px 12px;cursor:pointer;white-space:nowrap;border:1px solid var(--border);border-radius:8px;background:var(--lift);color:var(--muted);transition:all .15s}
+.tb-btn:hover{background:var(--surface);color:var(--ink);border-color:var(--border-md)}
+.tb-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tb-btn.warn{background:#FBF4E8;color:var(--gold);border-color:var(--gold)}
+.vt{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.vt .tb-btn{border:none;border-right:1px solid var(--border);border-radius:0}
+.vt .tb-btn:last-child{border-right:none}
+.user-pill{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;background:var(--lift);border:1px solid var(--border);border-radius:24px;cursor:pointer;transition:border-color .15s}
+.user-pill:hover{border-color:var(--border-md)}
+.up-av{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:Cormorant Garamond,serif;font-size:10px;font-weight:600}
+.up-name{font-size:12px;font-weight:500;color:var(--ink)}
+.pbadge{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--gold);color:#fff;font-size:9px;font-weight:700;margin-left:4px;vertical-align:middle}
+#cw{flex:1;overflow:hidden;position:relative;background:var(--bg);cursor:grab}
+#cw:active{cursor:grabbing}canvas{display:block}
+#lv{flex:1;overflow-y:auto;display:none;padding:22px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:18px;cursor:pointer;transition:all .18s}
+.card:hover{border-color:var(--border-md);transform:translateY(-2px);box-shadow:0 6px 22px rgba(30,28,23,.08)}
+.card.me{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+.card.ph{border-style:dashed;background:#F4F2ED;opacity:.7}
+.card-av{width:48px;height:48px;border-radius:50%;margin-bottom:13px;display:flex;align-items:center;justify-content:center;font-family:Cormorant Garamond,serif;font-size:19px;font-weight:600;overflow:hidden}
+.card-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.card-name{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.card-dates{font-size:11px;color:var(--faint);margin-bottom:4px}
+.card-role{font-size:11px;color:var(--muted)}
+.card-city{font-size:11px;color:var(--faint);margin-top:5px}
+.card-rel{font-size:10px;color:var(--gold);margin-top:5px;font-weight:500}
+.card-you{font-size:10px;color:var(--gold);font-weight:600;margin-top:7px;letter-spacing:.06em;text-transform:uppercase}
+.detail{position:absolute;top:0;right:0;bottom:0;width:310px;background:var(--surface);border-left:1px solid var(--border);overflow-y:auto;z-index:10;transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:-8px 0 30px rgba(30,28,23,.08)}
+.detail.open{transform:translateX(0)}
+.detail-close{position:absolute;top:14px;right:14px;background:var(--lift);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.detail-close:hover{background:var(--border-md);color:var(--ink)}
+.detail-body{padding:26px 22px}
+.detail-av{width:68px;height:68px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-family:Cormorant Garamond,serif;font-size:26px;font-weight:600;overflow:hidden}
+.detail-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.detail-you{text-align:center;font-size:11px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-bottom:5px}
+.detail-rel{text-align:center;margin:-10px 0 14px}
+.detail-rel span{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);background:var(--gold-bg);border:1px solid rgba(184,135,74,.3);padding:3px 12px;border-radius:20px}
+.detail-name{font-family:Cormorant Garamond,serif;font-size:20px;font-weight:400;text-align:center;line-height:1.3;margin-bottom:3px}
+.detail-role{text-align:center;font-size:11px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-bottom:20px}
+.detail-div{height:1px;background:var(--border);margin:0 -22px 18px}
+.detail-row{margin-bottom:14px}
+.detail-lbl{font-size:10px;font-weight:500;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.detail-val{font-size:13px;color:var(--ink)}
+.detail-val a{font-size:12px;color:var(--gold);text-decoration:none}
+.detail-val a:hover{text-decoration:underline}
+.chip{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--muted);background:var(--lift);margin:2px 2px 0 0;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--border-md);color:var(--ink)}
+.claim-btn{width:100%;padding:11px;margin-top:14px;font-size:13px;font-weight:600;font-family:Cormorant Garamond,serif;background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold);border-radius:10px;cursor:pointer;transition:all .15s}
+.claim-btn:hover{background:var(--gold);color:#fff}
+.edit-panel{position:absolute;top:0;right:0;bottom:0;width:340px;background:var(--surface);border-left:2px solid var(--gold);overflow-y:auto;z-index:11;transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:-8px 0 30px rgba(30,28,23,.12)}
+.edit-panel.open{transform:translateX(0)}
+.edit-head{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:2}
+.edit-title{font-family:Cormorant Garamond,serif;font-size:18px;font-weight:400}
+.edit-body{padding:18px 20px}
+.edit-row{margin-bottom:12px}
+.edit-row label{display:block;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.edit-input{width:100%;padding:10px 13px;font-size:15px;font-family:Cormorant Garamond,serif;background:var(--lift);border:1px solid var(--border);border-radius:9px;color:var(--ink);outline:none;transition:border-color .15s}
+.edit-input:focus{border-color:var(--gold)}
+select.edit-input{appearance:none;cursor:pointer}
+.edit-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edit-save{width:100%;padding:12px;font-size:13px;font-weight:600;font-family:Cormorant Garamond,serif;background:var(--ink);color:#fff;border:none;border-radius:9px;cursor:pointer;transition:opacity .15s;margin-top:4px}
+.edit-save:hover{opacity:.85}
+.edit-del{width:100%;padding:10px;font-size:12px;font-weight:500;font-family:Cormorant Garamond,serif;background:transparent;color:var(--red);border:1px solid rgba(192,57,43,.25);border-radius:9px;cursor:pointer;transition:all .15s;margin-top:7px}
+.edit-del:hover{background:#FAE8DD}
+.edit-section{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--border)}
+.add-ph-btn{width:100%;padding:10px;font-size:12px;font-weight:500;font-family:Cormorant Garamond,serif;background:var(--lift);color:var(--muted);border:1px dashed var(--border-md);border-radius:9px;cursor:pointer;transition:all .15s;margin-top:6px}
+.add-ph-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+.lock-btn{font-size:15px;padding:6px 10px;background:var(--lift);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;line-height:1}
+.lock-btn:hover{border-color:var(--border-md)}
+.lock-btn.unlocked{background:#FBF4E8;border-color:var(--gold)}
+.legend{height:34px;flex-shrink:0;display:flex;align-items:center;gap:16px;padding:0 18px;background:var(--surface);border-top:1px solid var(--border);overflow-x:auto}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--faint);white-space:nowrap}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.leg-line{width:18px;height:2px;border-radius:1px;background:rgba(184,135,74,.7)}
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(30,28,23,.5);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(3px)}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{width:min(460px,94vw);max-height:88vh;overflow-y:auto;background:var(--surface);border-radius:16px;border:1px solid var(--border-md);box-shadow:0 24px 64px rgba(30,28,23,.18)}
+.modal-head{padding:20px 22px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:2}
+.modal-title{font-family:Cormorant Garamond,serif;font-size:18px;font-weight:400}
+.modal-body{padding:20px 22px}
+.modal-section{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+.mem-list{display:flex;flex-direction:column;gap:5px;margin-bottom:18px}
+.mem-row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--lift);border-radius:9px}
+.mem-name{flex:1;font-size:13px;font-weight:500}
+.mem-info{font-size:11px;color:var(--faint)}
+.mem-del{background:none;border:none;cursor:pointer;color:var(--faint);font-size:15px;padding:2px 5px;border-radius:4px;transition:all .15s}
+.mem-del:hover{color:var(--red);background:#FAE8DD}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:9px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:999;white-space:nowrap;box-shadow:0 4px 18px rgba(30,28,23,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.photo-preview{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--lift);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="screen" id="s-login">
+  <div class="auth-card">
+    <div class="auth-eyebrow">Keluargaku &middot; 2026</div>
+    <div class="auth-title">Welcome<br>to the family.</div>
+    <div class="auth-sub">Enter the family passcode to explore your family tree.</div>
+    <div class="form-step active" id="step-pass">
+      <div class="field">
+        <label class="field-label">Family Passcode</label>
+        <input class="field-input" id="inp-pass" type="password" placeholder="Enter passcode" onkeydown="if(event.key==='Enter')doPasscode()">
+        <div class="field-error" id="err-pass"></div>
+      </div>
+      <button class="btn-main" onclick="doPasscode()">Continue &rarr;</button>
+      <div class="divider">or</div>
+      <button class="btn-ghost" onclick="goRegister()">Register as a new member</button>
+    </div>
+    <div class="form-step" id="step-pick">
+      <input class="name-search" placeholder="Search your name&hellip;" oninput="filterNames(this.value)">
+      <div class="name-grid" id="name-grid"></div>
+      <div class="field-error" id="err-pick"></div>
+      <button class="btn-main" onclick="doPick()">Enter the tree &rarr;</button>
+      <button class="btn-ghost" onclick="backToPass()">&larr; Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER WIZARD -->
+<div class="screen out" id="s-reg">
+  <div class="auth-card" style="max-width:460px">
+    <div class="form-step active" id="rstep-1">
+      <div class="auth-eyebrow">New member &middot; Step 1 of 3</div>
+      <div class="auth-title">Are your parents<br>in the tree?</div>
+      <div class="auth-sub">We need at least one parent connected so your card links up correctly.</div>
+      <button class="reg-choice-btn" id="rc-yes" onclick="regChoice('yes')"><span class="rc-icon">&#10003;</span><div><div class="rc-title">Yes, both are here</div><div class="rc-sub">I'll pick them from the list</div></div></button>
+      <button class="reg-choice-btn" id="rc-one" onclick="regChoice('one')"><span class="rc-icon">&frac12;</span><div><div class="rc-title">One is, one isn't</div><div class="rc-sub">Pick one + add the other</div></div></button>
+      <button class="reg-choice-btn" id="rc-no" onclick="regChoice('no')"><span class="rc-icon">+</span><div><div class="rc-title">Neither is in the tree</div><div class="rc-sub">I'll add them first</div></div></button>
+      <div class="reg-note" style="margin-top:12px">&#128161; Aunts, cousins and grandparents are worked out automatically once parents are connected.</div>
+      <button class="btn-ghost" onclick="backToLogin()" style="margin-top:12px">&larr; Back to login</button>
+    </div>
+    <div class="form-step" id="rstep-2">
+      <div class="auth-eyebrow" id="r2-eyebrow">Step 2 of 3</div>
+      <div class="auth-title" id="r2-title">Pick your parents.</div>
+      <div class="auth-sub" id="r2-sub">Select from the tree below.</div>
+      <div id="rpick-wrap">
+        <label class="field-label" id="rpick-lbl">Parents in the tree</label>
+        <input class="name-search" placeholder="Search&hellip;" oninput="filterRPick(this.value)">
+        <div id="rpick-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:150px;overflow-y:auto;margin-bottom:14px"></div>
+      </div>
+      <div id="radd-wrap" style="display:none">
+        <div style="height:1px;background:var(--border);margin:4px -42px 16px"></div>
+        <div class="reg-note" style="margin-bottom:14px">&#9999;&#65039; Add the parent who isn't in the tree yet.</div>
+        <div class="field"><label class="field-label" id="radd-lbl">Parent's full name</label><input class="field-input" id="radd-name" placeholder="Full name"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+          <div><label class="field-label">Role</label><input class="field-input" id="radd-role" placeholder="e.g. Homemaker"></div>
+          <div><label class="field-label">City</label><select class="field-input" id="radd-city"><option value="">&#8212;</option><option>Singapore</option><option>Fukuoka, Japan</option><option>KL, Malaysia</option><option>London, UK</option><option>Other</option></select></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label class="field-label">Birth Year</label><input class="field-input" id="radd-birth" placeholder="e.g. 1960" maxlength="4"></div>
+          <div><label class="field-label">Passed away?</label><input class="field-input" id="radd-death" placeholder="e.g. 2010"></div>
+        </div>
+      </div>
+      <div id="radd2-wrap" style="display:none;margin-top:14px">
+        <div style="height:1px;background:var(--border);margin:4px -42px 16px"></div>
+        <div class="reg-note" style="margin-bottom:14px">&#9999;&#65039; Second parent.</div>
+        <div class="field"><label class="field-label">Second parent's full name</label><input class="field-input" id="radd2-name" placeholder="Full name"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+          <div><label class="field-label">Role</label><input class="field-input" id="radd2-role" placeholder="e.g. Engineer"></div>
+          <div><label class="field-label">City</label><select class="field-input" id="radd2-city"><option value="">&#8212;</option><option>Singapore</option><option>Fukuoka, Japan</option><option>KL, Malaysia</option><option>London, UK</option><option>Other</option></select></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label class="field-label">Birth Year</label><input class="field-input" id="radd2-birth" placeholder="e.g. 1955" maxlength="4"></div>
+          <div><label class="field-label">Passed away?</label><input class="field-input" id="radd2-death" placeholder="e.g. 2018"></div>
+        </div>
+      </div>
+      <div class="field-error" id="err-r2"></div>
+      <button class="btn-main" onclick="rStep2Next()" style="margin-top:14px">Next &rarr;</button>
+      <button class="btn-ghost" onclick="rGoStep(1)">&larr; Back</button>
+    </div>
+    <div class="form-step" id="rstep-3">
+      <div class="auth-eyebrow">New member &middot; Step 3 of 3</div>
+      <div class="auth-title">Your details.</div>
+      <div class="auth-sub">Almost done.</div>
+      <div class="field"><label class="field-label">Full Name</label><input class="field-input" id="r-name" placeholder="e.g. Mohamad Anis Bin Suhaimi"></div>
+      <div class="reg-grid">
+        <div class="field"><label class="field-label">Role</label><input class="field-input" id="r-role" placeholder="e.g. Student"></div>
+        <div class="field"><label class="field-label">City</label><select class="field-input" id="r-city"><option value="">&#8212;</option><option>Singapore</option><option>Fukuoka, Japan</option><option>KL, Malaysia</option><option>London, UK</option><option>Other</option></select></div>
+      </div>
+      <div class="reg-grid">
+        <div class="field"><label class="field-label">Birth Year</label><input class="field-input" id="r-birth" placeholder="e.g. 1995" maxlength="4"></div>
+        <div class="field"><label class="field-label">Photo URL <em style="font-style:normal;color:var(--faint);font-size:10px">(optional)</em></label><input class="field-input" id="r-photo" placeholder="https://&hellip;"></div>
+      </div>
+      <div class="field-error" id="err-r3"></div>
+      <button class="btn-main" onclick="doRegister()">Submit for approval &rarr;</button>
+      <button class="btn-ghost" onclick="rGoStep(2)">&larr; Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="tb-brand">Keluar<em>gaku</em></div>
+    <div class="tb-sep"></div>
+    <input class="tb-search" placeholder="Search&hellip;" oninput="doFilter(this.value)">
+    <div class="tb-spacer"></div>
+    <div class="vt">
+      <button class="tb-btn on" id="bt-tree" onclick="setView('tree')">Tree</button>
+      <button class="tb-btn" id="bt-list" onclick="setView('list')">Cards</button>
+    </div>
+    <button class="tb-btn" onclick="centerMe()">&#8982; Me</button>
+    <button class="tb-btn" onclick="resetLayout()">&#8635;</button>
+    <button class="tb-btn" id="bt-add" onclick="addNewMember()" style="display:none" title="Add new member">+ Add</button>
+    <button class="lock-btn" id="lock-btn" onclick="toggleLock()" title="Admin edit mode">&#128274;</button>
+    <button class="tb-btn warn" id="bt-pending" onclick="openPending()" style="display:none">
+      Approvals <span id="pbadge" class="pbadge">0</span>
+    </button>
+    <div class="user-pill" onclick="openProfile()">
+      <div class="up-av" id="up-av"></div>
+      <div class="up-name" id="up-name">&#8212;</div>
+    </div>
+  </div>
+  <div style="flex:1;display:flex;overflow:hidden;position:relative">
+    <div id="cw"><canvas id="cv"></canvas></div>
+    <div id="lv"><div class="card-grid" id="card-grid"></div></div>
+    <div class="detail" id="detail">
+      <button class="detail-close" onclick="closeDetail()">&#10005;</button>
+      <div class="detail-body" id="detail-body"></div>
+    </div>
+    <div class="edit-panel" id="edit-panel">
+      <div class="edit-head">
+        <div class="edit-title">&#9998; Edit member</div>
+        <button class="detail-close" style="position:static" onclick="closeEdit()">&#10005;</button>
+      </div>
+      <div class="edit-body" id="edit-body"></div>
+    </div>
+  </div>
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:var(--sg)"></div>Singapore</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--jp)"></div>Japan</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--my)"></div>Malaysia</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--uk)"></div>UK</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--xx)"></div>Other</div>
+    <div class="leg"><div class="leg-line"></div>Married</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--gold)"></div>You</div>
+    <div class="leg"><div class="leg-dot" style="background:#AAA;border:1px dashed #999"></div>Placeholder</div>
+  </div>
+</div>
+
+<!-- PENDING MODAL -->
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closePending()">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="modal-title">Pending approvals</div><button class="detail-close" style="position:static" onclick="closePending()">&#10005;</button></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- UNLOCK MODAL -->
+<div class="modal-bg" id="unlock-modal" onclick="if(event.target===this)closeUnlock()">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-head"><div class="modal-title">Admin unlock</div><button class="detail-close" style="position:static" onclick="closeUnlock()">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="field"><label class="field-label">Admin passcode</label><input class="field-input" id="unlock-inp" type="password" placeholder="Enter passcode" onkeydown="if(event.key==='Enter')doUnlock()"></div>
+      <div class="field-error" id="unlock-err"></div>
+      <button class="btn-main" onclick="doUnlock()">Unlock editing &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════ CONFIG ════════════════
+const CFG={passcode:'keluarga2026',adminPass:'admin2026',adminId:103};
+
+// ════════════════ COUPLES ════════════════
+let COUPLES=[
+  {id:'C1',a:112,b:113},
+  {id:'C2',a:114,b:115},
+  {id:'C3',a:103,b:104},
+  {id:'C4',a:107,b:108},
+  {id:'C5',a:110,b:111},
+];
+
+// ════════════════ FAMILY ════════════════
+// coupleId = which couple are this person\'s parents (null = root)
+// forceGen = override auto-generation placement (e.g. Subhan has no parents but is gen 1)
+let FAMILY=[
+  {id:112,name:'Hj. Kairi Bin Kassim',       role:'Handyman',          city:'Singapore',     birth:'1937',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:null},
+  {id:113,name:'Hjh. Rohayah',               role:'Homemaker',         city:'Singapore',     birth:'',    death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:null},
+  {id:114,name:'Hj. Ahmad Bin Ismail',        role:'',                  city:'Singapore',     birth:'',    death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:null},
+  {id:115,name:'Hjh. Habsah Binte Mohamad',  role:'',                  city:'Singapore',     birth:'',    death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:null},
+  {id:103,name:'Mohamad Suhaimi Bin Ahmad',   role:'Engineer',          city:'Singapore',     birth:'1966',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:'C2'},
+  {id:104,name:'Khiryati Bte Kairi',          role:'Entrepreneur',      city:'Singapore',     birth:'1968',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:'C1'},
+  {id:107,name:'Mastura Binte Ahmad',         role:'Educator',          city:'Singapore',     birth:'1972',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:'C2'},
+  {id:108,name:'Md Farid Kairi',              role:'Banker',            city:'KL, Malaysia',  birth:'1970',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:'C1'},
+  {id:110,name:'Noorhana Bte Kairi',          role:'Educator',          city:'Singapore',     birth:'1980',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:'C1'},
+  {id:111,name:'Mohamed Subhan Bin Saidi',    role:'Engineer',          city:'Singapore',     birth:'1973',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:null,forceGen:1},
+  {id:101,name:'Mohamad Anis Bin Mohamad Suhaimi',  role:'Poly Student',       city:'Singapore',     birth:'2007',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:'C3'},
+  {id:102,name:'Nur Sabrina Binte Mohamad Suhaimi', role:'University Student', city:'Fukuoka, Japan',birth:'2001',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:'C3'},
+  {id:105,name:'Iffah Umairah Md Farid',      role:'Lawyer',            city:'London, UK',    birth:'2000',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:'C4'},
+  {id:106,name:'Ameer Rusydi Md Farid',       role:'Engineer',          city:'Singapore',     birth:'1998',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:'C4'},
+  {id:109,name:'Alya Sufiyah Binte Mohamed Subhan',role:'University Student',city:'Singapore',birth:'2003',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:'C5'},
+];
+
+let PENDING=[];
+
+// ════════════════ HELPERS ════════════════
+const CLRS={sg:{bg:'#E0F4EC',txt:'#0A4A35',dot:'#1D9E75'},jp:{bg:'#ECEAFC',txt:'#2E2870',dot:'#6B5FD4'},uk:{bg:'#FAE8DD',txt:'#6B2A08',dot:'#C0541A'},my:{bg:'#FAF0D8',txt:'#5C3D05',dot:'#B07D1A'},xx:{bg:'#EEEAE2',txt:'#3A3830',dot:'#7A766A'}};
+function gc(p){if(p.placeholder)return{bg:'#F0EEE9',txt:'#888880',dot:'#AAAAAA'};const c=p.city||'';if(/Singapore/i.test(c))return CLRS.sg;if(/Japan|Fukuoka/i.test(c))return CLRS.jp;if(/UK|London/i.test(c))return CLRS.uk;if(/Malaysia|KL/i.test(c))return CLRS.my;return CLRS.xx;}
+function ini(n){if(!n||n==='?')return'?';return n.replace(/Hj\.|Hjh\.|Bin |Binte |Bte |Bt |Md /gi,'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';}
+function sn(n){if(!n)return'Unknown';return n.replace(/Hj\.|Hjh\./gi,'').trim().split(/\s+/).filter(w=>!/^(Bin|Binte|Bte|Bt|Md)$/i.test(w)).slice(0,2).join(' ');}
+function yr(d){const m=(d||'').match(/\d{4}/);return m?m[0]:'';}
+function gBI(){const m={};FAMILY.forEach(p=>m[p.id]=p);return m;}
+function gCI(){const m={};COUPLES.forEach(c=>m[c.id]=c);return m;}
+function nextId(){return Math.max(200,...FAMILY.map(p=>p.id),200)+1;}
+function nextCId(){return'C'+(Date.now()%100000);}
+function spousesOf(id){return COUPLES.filter(c=>(c.a===id&&c.b)||(c.b===id&&c.a)).map(c=>c.a===id?c.b:c.a).filter(Boolean);}
+
+function bloodline(meId){
+  const BI=gBI(),set=new Set([meId]);
+  function up(id){const p=BI[id];if(!p||!p.coupleId)return;const c=COUPLES.find(x=>x.id===p.coupleId);if(!c)return;[c.a,c.b].filter(Boolean).forEach(pid=>{if(!set.has(pid)){set.add(pid);up(pid);}});}
+  function dn(id){FAMILY.forEach(p=>{if(!p.coupleId)return;const c=COUPLES.find(x=>x.id===p.coupleId);if(c&&(c.a===id||c.b===id)&&!set.has(p.id)){set.add(p.id);dn(p.id);}});}
+  up(meId);dn(meId);
+  const me=BI[meId];
+  if(me&&me.coupleId){const c=COUPLES.find(x=>x.id===me.coupleId);if(c){[c.a,c.b].filter(Boolean).forEach(pid=>{set.add(pid);FAMILY.forEach(p=>{if(p.coupleId===me.coupleId)set.add(p.id);});});}}
+  COUPLES.forEach(c=>{if(c.a===meId&&c.b)set.add(c.b);if(c.b===meId&&c.a)set.add(c.a);});
+  return set;
+}
+
+// ════════════════ RELATIONSHIP ENGINE ════════════════
+function getRelationship(meId,theirId){
+  if(meId===theirId)return'You';
+  const BI=gBI(),CI=gCI();
+  function bloodAncestors(startId){
+    const map=new Map(),queue=[[startId,0]],visited=new Set();
+    while(queue.length){const[id,dist]=queue.shift();if(visited.has(id))continue;visited.add(id);map.set(id,dist);const p=BI[id];if(!p||!p.coupleId)continue;const c=CI[p.coupleId];if(!c)continue;[c.a,c.b].filter(Boolean).forEach(pid=>{if(pid&&BI[pid]&&!visited.has(pid))queue.push([pid,dist+1]);});}
+    return map;
+  }
+  function decode(md,td){
+    const senior=md>=td,up=Math.min(md,td),down=Math.max(md,td);
+    if(up===0&&down===1)return senior?'Parent':'Child';
+    if(up===0&&down===2)return senior?'Grandparent':'Grandchild';
+    if(up===0&&down===3)return senior?'Great-grandparent':'Great-grandchild';
+    if(up===0&&down===4)return senior?'2x Great-grandparent':'2x Great-grandchild';
+    if(up===1&&down===1)return'Sibling';
+    if(up===1&&down===2)return senior?'Aunt / Uncle':'Niece / Nephew';
+    if(up===1&&down===3)return senior?'Great-aunt / Uncle':'Grand-niece / Nephew';
+    if(up===2&&down===2)return'1st Cousin';
+    if(up===2&&down===3)return'1st Cousin once removed';
+    if(up===2&&down===4)return'1st Cousin twice removed';
+    if(up===3&&down===3)return'2nd Cousin';
+    if(up===3&&down===4)return'2nd Cousin once removed';
+    if(up===4&&down===4)return'3rd Cousin';
+    const deg=up-1;if(deg>=1){const ord=['','1st','2nd','3rd','4th','5th'];const d=ord[deg]||deg+'th';const r=Math.abs(down-up);return r>0?d+' Cousin '+r+'x removed':d+' Cousin';}
+    return'Distant relative';
+  }
+  function inLaw(t){const m={'Parent':'Parent-in-law','Child':'Child-in-law','Sibling':'Sibling-in-law','Aunt / Uncle':'Aunt / Uncle (by marriage)','Niece / Nephew':'Niece / Nephew (by marriage)','Grandparent':'Grandparent-in-law','Grandchild':'Grandchild-in-law'};return m[t]||(t+' (by marriage)');}
+  if(spousesOf(meId).includes(theirId))return'Spouse';
+  const meP=BI[meId],theirP=BI[theirId];
+  if(meP&&meP.coupleId){const c=CI[meP.coupleId];if(c&&(c.a===theirId||c.b===theirId))return'Parent';}
+  if(theirP&&theirP.coupleId){const c=CI[theirP.coupleId];if(c&&(c.a===meId||c.b===meId))return'Child';}
+  const myAnc=bloodAncestors(meId),theirAnc=bloodAncestors(theirId);
+  let best=null,bestD=Infinity;
+  myAnc.forEach((md,a)=>{if(!theirAnc.has(a))return;const td=theirAnc.get(a);if(md+td<bestD){bestD=md+td;best={md,td};}});
+  if(best)return decode(best.md,best.td);
+  for(const spId of spousesOf(theirId)){
+    const spAnc=bloodAncestors(spId);let bs=null,bsd=Infinity;
+    myAnc.forEach((md,a)=>{if(!spAnc.has(a))return;const sd=spAnc.get(a);if(md+sd<bsd){bsd=md+sd;bs={md,sd};}});
+    let stitle=null;
+    if(meP&&meP.coupleId){const c=CI[meP.coupleId];if(c&&(c.a===spId||c.b===spId))stitle='Parent';}
+    if(BI[spId]&&BI[spId].coupleId){const c=CI[BI[spId].coupleId];if(c&&(c.a===meId||c.b===meId))stitle='Child';}
+    if(!stitle&&bs)stitle=decode(bs.md,bs.sd);
+    if(stitle&&stitle!=='You'&&stitle!=='Spouse')return inLaw(stitle);
+  }
+  for(const spId of spousesOf(meId)){
+    const spAnc=bloodAncestors(spId);let bs=null,bsd=Infinity;
+    theirAnc.forEach((td,a)=>{if(!spAnc.has(a))return;const sd=spAnc.get(a);if(td+sd<bsd){bsd=td+sd;bs={td,sd};}});
+    if(bs){const t=decode(bs.sd,bs.td);if(t&&t!=='You')return inLaw(t);}
+  }
+  return null;
+}
+
+// ════════════════ LAYOUT ════════════════
+const NW=200,NH=94,HGAP=54,VGAP=130;
+function buildLayout(people){
+  const ids=new Set(people.map(p=>p.id));
+  const BI={};people.forEach(p=>BI[p.id]=p);
+  const CI=gCI(),gen={};
+  function getGen(id){
+    if(gen[id]!==undefined)return gen[id];
+    const p=BI[id];
+    if(p&&p.forceGen!==undefined){gen[id]=p.forceGen;return p.forceGen;}
+    if(!p||!p.coupleId){gen[id]=0;return 0;}
+    const c=CI[p.coupleId];if(!c){gen[id]=0;return 0;}
+    const par=[c.a,c.b].filter(pid=>pid&&ids.has(pid)&&pid!==id);
+    if(!par.length){gen[id]=0;return 0;}
+    gen[id]=Math.max(...par.map(pid=>getGen(pid)))+1;return gen[id];
+  }
+  people.forEach(p=>getGen(p.id));
+  const maxG=people.length?Math.max(...people.map(p=>gen[p.id]||0)):0;
+  const byG={};for(let g=0;g<=maxG;g++)byG[g]=[];
+  people.forEach(p=>byG[gen[p.id]||0].push(p));
+  function coupleXKey(c,parentPos){if(!c)return 0;const pa=parentPos[c.a],pb=c.b?parentPos[c.b]:null;if(pa&&pb)return(pa.x+pb.x)/2;if(pa)return pa.x;if(pb)return pb.x;return 0;}
+  const pos={};
+  {const row=byG[0];const w=row.length*NW+(row.length-1)*HGAP;row.forEach((p,i)=>pos[p.id]={x:i*(NW+HGAP)-w/2,y:0,w:NW,h:NH,g:0});}
+  for(let g=1;g<=maxG;g++){
+    const row=byG[g];
+    const groups=new Map();
+    row.forEach(p=>{const key=p.coupleId||('solo_'+p.id);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);});
+    const sortedGroups=[...groups.entries()].sort((a,b)=>{const cA=COUPLES.find(c=>c.id===a[0]);const cB=COUPLES.find(c=>c.id===b[0]);return coupleXKey(cA,pos)-coupleXKey(cB,pos);});
+    const orderedRow=sortedGroups.flatMap(([,members])=>members);
+    byG[g]=orderedRow;
+    const w=orderedRow.length*NW+(orderedRow.length-1)*HGAP;
+    orderedRow.forEach((p,i)=>pos[p.id]={x:i*(NW+HGAP)-w/2,y:g*(NH+VGAP),w:NW,h:NH,g});
+  }
+  for(let pass=0;pass<10;pass++){
+    for(let g=1;g<=maxG;g++){
+      const row=byG[g];
+      const groupTargets=new Map();
+      row.forEach(p=>{
+        if(!p.coupleId)return;const c=CI[p.coupleId];if(!c)return;
+        const par=[c.a,c.b].filter(pid=>pid&&ids.has(pid)&&pos[pid]);if(!par.length)return;
+        const target=par.reduce((s,pid)=>s+pos[pid].x,0)/par.length;
+        if(!groupTargets.has(p.coupleId))groupTargets.set(p.coupleId,{target,count:0});
+        groupTargets.get(p.coupleId).count++;
+      });
+      groupTargets.forEach((info,cid)=>{
+        const members=row.filter(p=>p.coupleId===cid);if(!members.length)return;
+        const groupMid=members.reduce((s,p)=>s+pos[p.id].x,0)/members.length;
+        const delta=(info.target-groupMid)*0.45;
+        members.forEach(p=>pos[p.id].x+=delta);
+      });
+      const sorted=[...row].sort((a,b)=>pos[a.id].x-pos[b.id].x);
+      for(let i=1;i<sorted.length;i++){const pv=pos[sorted[i-1].id],cv=pos[sorted[i].id];if(cv.x<pv.x+NW+HGAP)cv.x=pv.x+NW+HGAP;}
+      for(let i=sorted.length-2;i>=0;i--){const nv=pos[sorted[i+1].id],cv=pos[sorted[i].id];if(cv.x>nv.x-NW-HGAP)cv.x=nv.x-NW-HGAP;}
+    }
+  }
+  COUPLES.forEach(c=>{
+    const pa=pos[c.a],pb=c.b?pos[c.b]:null;
+    if(!pa||!pb||pa.g!==pb.g)return;
+    const dist=Math.abs(pb.x-pa.x);if(dist>NW*3)return;
+    const mid=(pa.x+pb.x)/2,ideal=(NW+HGAP)/2;
+    pa.x=mid-ideal-NW/2;pb.x=mid+ideal-NW/2;
+  });
+  return{pos,byG,maxG};
+}
+
+// ════════════════ STATE ════════════════
+let ME=null,view='tree',filtered=[...FAMILY];
+let layout=buildLayout(FAMILY);
+let panX=0,panY=60,zoom=0.78,drag=false,lmx,lmy,hov=null;
+let adminUnlocked=false,cardOffsets={};
+const imgCache={};
+const cv=document.getElementById('cv');
+const ctx=cv.getContext('2d');
+
+// ════════════════ LOGIN ════════════════
+let selId=null;
+function doPasscode(){const v=document.getElementById('inp-pass').value;if(v!==CFG.passcode){document.getElementById('err-pass').textContent='Wrong passcode.';document.getElementById('inp-pass').classList.add('shake');setTimeout(()=>document.getElementById('inp-pass').classList.remove('shake'),400);return;}document.getElementById('err-pass').textContent='';document.getElementById('step-pass').classList.remove('active');document.getElementById('step-pick').classList.add('active');buildNameGrid([...FAMILY]);}
+function buildNameGrid(people){const g=document.getElementById('name-grid');g.innerHTML='';selId=null;[...people].filter(p=>!p.placeholder).sort((a,b)=>(parseInt(yr(b.birth))||0)-(parseInt(yr(a.birth))||0)).forEach(p=>{const col=gc(p);const d=document.createElement('div');d.className='name-item';d.dataset.id=p.id;d.innerHTML='<div class="ni-av" style="background:'+col.bg+';color:'+col.txt+'">'+ini(p.name)+'</div><div><div class="ni-name">'+sn(p.name)+'</div><div class="ni-sub">'+(p.role||p.city||'')+'</div></div>';d.onclick=()=>{document.querySelectorAll('#name-grid .name-item').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');selId=p.id;};g.appendChild(d);});}
+function filterNames(q){const s=q.toLowerCase();buildNameGrid(FAMILY.filter(p=>!p.placeholder&&(p.name.toLowerCase().includes(s)||(p.role||'').toLowerCase().includes(s))));}
+function doPick(){if(!selId){document.getElementById('err-pick').textContent='Please select your name.';return;}ME=FAMILY.find(p=>p.id===selId);launchApp();}
+function backToPass(){document.getElementById('step-pick').classList.remove('active');document.getElementById('step-pass').classList.add('active');document.getElementById('inp-pass').value='';}
+
+// ════════════════ REGISTER ════════════════
+let regMode='yes',regPicked=[];
+function goRegister(){document.getElementById('s-login').classList.add('out');document.getElementById('s-reg').classList.remove('out');rGoStep(1);}
+function backToLogin(){document.getElementById('s-reg').classList.add('out');document.getElementById('s-login').classList.remove('out');}
+function rGoStep(n){[1,2,3].forEach(i=>document.getElementById('rstep-'+i).classList.toggle('active',i===n));if(n===2)buildRPick();}
+function regChoice(mode){regMode=mode;document.querySelectorAll('.reg-choice-btn').forEach(b=>b.classList.remove('sel'));document.getElementById('rc-'+mode).classList.add('sel');setTimeout(()=>rGoStep(2),240);}
+function buildRPick(){
+  regPicked=[];
+  const pw=document.getElementById('rpick-wrap'),aw=document.getElementById('radd-wrap'),a2w=document.getElementById('radd2-wrap');
+  if(regMode==='yes'){pw.style.display='';aw.style.display='none';a2w.style.display='none';document.getElementById('r2-title').textContent='Pick your parents.';document.getElementById('r2-sub').textContent='Select up to 2 from the tree.';}
+  else if(regMode==='one'){pw.style.display='';aw.style.display='';a2w.style.display='none';document.getElementById('r2-title').textContent='Pick one, add one.';document.getElementById('r2-sub').textContent='Select the parent in the tree, then fill in the other.';}
+  else{pw.style.display='none';aw.style.display='';a2w.style.display='';document.getElementById('r2-title').textContent='Add your parents first.';document.getElementById('r2-sub').textContent='Neither parent is in the tree yet.';}
+  const grid=document.getElementById('rpick-grid');grid.innerHTML='';
+  const max=regMode==='one'?1:2;
+  FAMILY.filter(p=>!p.placeholder).forEach(p=>{const col=gc(p);const d=document.createElement('div');d.className='name-item';d.dataset.id=p.id;d.innerHTML='<div class="ni-av" style="background:'+col.bg+';color:'+col.txt+';width:28px;height:28px;font-size:10px;flex-shrink:0">'+ini(p.name)+'</div><div><div class="ni-name" style="font-size:11px">'+sn(p.name)+'</div><div class="ni-sub">'+yr(p.birth)+'</div></div>';d.onclick=()=>{if(d.classList.contains('sel')){d.classList.remove('sel');regPicked=regPicked.filter(x=>x!==p.id);}else if(regPicked.length<max){d.classList.add('sel');regPicked.push(p.id);}else showToast(max===1?'Pick just 1 here':'Max 2 parents');};grid.appendChild(d);});
+}
+function filterRPick(q){const s=q.toLowerCase();document.querySelectorAll('#rpick-grid .name-item').forEach(d=>{d.style.display=d.textContent.toLowerCase().includes(s)?'':'none';});}
+function rStep2Next(){const err=document.getElementById('err-r2');if(regMode==='yes'&&regPicked.length===0){err.textContent='Select at least one parent.';return;}if(regMode==='one'){if(regPicked.length===0){err.textContent='Pick the parent who is in the tree.';return;}if(!document.getElementById('radd-name').value.trim()){err.textContent="Enter your other parent\'s name.";return;}}if(regMode==='no'){if(!document.getElementById('radd-name').value.trim()){err.textContent="Enter your first parent\'s name.";return;}if(!document.getElementById('radd2-name').value.trim()){err.textContent="Enter your second parent\'s name.";return;}}err.textContent='';rGoStep(3);}
+function doRegister(){
+  const name=document.getElementById('r-name').value.trim();if(!name){document.getElementById('err-r3').textContent='Your full name is required.';return;}
+  const batch=[];let pAId=null,pBId=null;
+  if(regMode==='yes'){[pAId,pBId]=[regPicked[0]||null,regPicked[1]||null];}
+  else if(regMode==='one'){pAId=regPicked[0]||null;const np={id:nextId(),name:document.getElementById('radd-name').value.trim(),role:document.getElementById('radd-role').value.trim(),city:document.getElementById('radd-city').value,birth:document.getElementById('radd-birth').value.trim(),death:document.getElementById('radd-death').value.trim(),cemetery:'',plot:'',gps:'',photo:'',coupleId:null};batch.push(np);pBId=np.id;}
+  else{const pA={id:nextId(),name:document.getElementById('radd-name').value.trim(),role:document.getElementById('radd-role').value.trim(),city:document.getElementById('radd-city').value,birth:document.getElementById('radd-birth').value.trim(),death:document.getElementById('radd-death').value.trim(),cemetery:'',plot:'',gps:'',photo:'',coupleId:null};const pB={id:pA.id+1,name:document.getElementById('radd2-name').value.trim(),role:document.getElementById('radd2-role').value.trim(),city:document.getElementById('radd2-city').value,birth:document.getElementById('radd2-birth').value.trim(),death:document.getElementById('radd2-death').value.trim(),cemetery:'',plot:'',gps:'',photo:'',coupleId:null};batch.push(pA,pB);pAId=pA.id;pBId=pB.id;}
+  let coupleId=null;
+  if(pAId&&pBId){const[a,b]=[pAId,pBId].sort((x,y)=>x-y);const ex=COUPLES.find(c=>(c.a===a&&c.b===b)||(c.a===b&&c.b===a));if(ex){coupleId=ex.id;}else{coupleId=nextCId();COUPLES.push({id:coupleId,a,b});}}
+  else if(pAId||pBId){coupleId=nextCId();COUPLES.push({id:coupleId,a:pAId||pBId,b:null});}
+  const self={id:nextId()+batch.length,name,role:document.getElementById('r-role').value.trim(),city:document.getElementById('r-city').value,birth:document.getElementById('r-birth').value.trim(),death:'',cemetery:'',plot:'',gps:'',photo:document.getElementById('r-photo').value.trim(),coupleId};
+  const bid='B'+Date.now();[...batch,self].forEach((p,i,arr)=>{p._bid=bid;p._bi=i;p._bs=arr.length;});
+  PENDING.push(...batch,self);
+  ['r-name','r-role','r-birth','r-photo','radd-name','radd-role','radd-birth','radd-death','radd2-name','radd2-role','radd2-birth','radd2-death'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['r-city','radd-city','radd2-city'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const pc=batch.length;showToast(pc?'Submitted! '+pc+' parent'+(pc>1?'s':'')+' + your profile await approval.':'Profile submitted! Awaiting approval.');
+  rGoStep(1);backToLogin();updateBadge();
+}
+
+// ════════════════ CLAIM ════════════════
+function claimPlaceholder(phId){
+  const ph=FAMILY.find(p=>p.id===phId);if(!ph)return;
+  closeDetail();goRegister();
+  const c=ph.coupleId?COUPLES.find(x=>x.id===ph.coupleId):null;
+  if(c){regMode='yes';setTimeout(()=>{rGoStep(2);setTimeout(()=>{regPicked=[];[c.a,c.b].filter(Boolean).forEach(pid=>{const d=document.querySelector('#rpick-grid .name-item[data-id="'+pid+'"]');if(d){d.classList.add('sel');regPicked.push(pid);}});},100);},300);}
+}
+
+// ════════════════ LAUNCH ════════════════
+function launchApp(){
+  document.getElementById('s-login').classList.add('out');document.getElementById('app').classList.add('on');
+  const col=gc(ME);const av=document.getElementById('up-av');av.style.background=col.bg;av.style.color=col.txt;av.textContent=ini(ME.name);
+  document.getElementById('up-name').textContent=sn(ME.name);
+  filtered=[...FAMILY];layout=buildLayout(filtered);centerMe();draw();updateBadge();
+}
+function updateBadge(){const b=document.getElementById('pbadge'),btn=document.getElementById('bt-pending');if(PENDING.length){b.textContent=PENDING.length;btn.style.display='';}else btn.style.display='none';}
+
+// ════════════════ ADMIN LOCK ════════════════
+function toggleLock(){if(adminUnlocked){adminUnlocked=false;document.getElementById('lock-btn').textContent='\u{1F512}';document.getElementById('lock-btn').classList.remove('unlocked');document.getElementById('bt-add').style.display='none';closeEdit();showToast('Edit mode off');draw();}else{document.getElementById('unlock-modal').classList.add('open');document.getElementById('unlock-inp').value='';setTimeout(()=>document.getElementById('unlock-inp').focus(),100);}}
+function doUnlock(){const v=document.getElementById('unlock-inp').value;if(v!==CFG.adminPass){document.getElementById('unlock-err').textContent='Wrong passcode.';document.getElementById('unlock-inp').classList.add('shake');setTimeout(()=>document.getElementById('unlock-inp').classList.remove('shake'),400);return;}adminUnlocked=true;document.getElementById('lock-btn').textContent='\u{1F513}';document.getElementById('lock-btn').classList.add('unlocked');document.getElementById('bt-add').style.display='';document.getElementById('unlock-modal').classList.remove('open');showToast('Edit mode on \u2014 click any card to edit');draw();}
+function closeUnlock(){document.getElementById('unlock-modal').classList.remove('open');}
+
+// ════════════════ PHOTO UPLOAD ════════════════
+function handlePhotoUpload(event){const file=event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{document.getElementById('e-photo').value=e.target.result;updatePhotoPreview(e.target.result);};reader.readAsDataURL(file);}
+function updatePhotoPreview(src){const el=document.getElementById('e-photo-preview');if(!el)return;el.innerHTML=src?'<img src="'+src+'" style="width:100%;height:100%;object-fit:cover">':'&#128100;';}
+function openMapsForGPS(){window.open('https://maps.google.com','_blank');showToast('Right-click any spot on Google Maps \u2192 copy coordinates');}
+
+// ════════════════ EDIT PANEL ════════════════
+function openEdit(p){
+  if(!adminUnlocked)return;
+  closeDetail();
+  const BI=gBI(),CI=gCI();
+  const spouse=COUPLES.find(c=>(c.a===p.id&&c.b)||(c.b===p.id&&c.a));
+  const spouseP=spouse?(spouse.a===p.id?BI[spouse.b]:BI[spouse.a]):null;
+  const cities=['Singapore','Fukuoka, Japan','KL, Malaysia','London, UK','Other'];
+  const cityOpts=cities.map(c=>'<option'+(p.city===c?' selected':'')+'>'+c+'</option>').join('');
+  const spouseOpts=FAMILY.filter(q=>q.id!==p.id&&!q.placeholder).map(q=>'<option value="'+q.id+'"'+(spouseP&&spouseP.id===q.id?' selected':'')+'>'+sn(q.name)+'</option>').join('');
+  const coupleOpts=COUPLES.map(c=>'<option value="'+c.id+'"'+(p.coupleId===c.id?' selected':'')+'>'+sn(BI[c.a]&&BI[c.a].name||'?')+' + '+sn(BI[c.b]&&BI[c.b].name||'unknown')+'</option>').join('');
+  const fgOpts=[0,1,2,3,4].map(g=>'<option value="'+g+'"'+(p.forceGen===g?' selected':'')+'>Generation '+g+'</option>').join('');
+  const photoThumb=p.photo?'<img src="'+p.photo+'" style="width:100%;height:100%;object-fit:cover">':'&#128100;';
+
+  document.getElementById('edit-body').innerHTML=
+    '<div class="edit-section" style="margin-top:0;padding-top:0;border-top:none">Basic info</div>'+
+    '<div class="edit-row"><label>Full Name</label><input class="edit-input" id="e-name" value="'+escH(p.name||'')+'"></div>'+
+    '<div class="edit-2col"><div class="edit-row"><label>Role</label><input class="edit-input" id="e-role" value="'+escH(p.role||'')+'"></div>'+
+    '<div class="edit-row"><label>City</label><select class="edit-input" id="e-city"><option value="">&#8212;</option>'+cityOpts+'</select></div></div>'+
+    '<div class="edit-2col"><div class="edit-row"><label>Birth Year</label><input class="edit-input" id="e-birth" value="'+escH(p.birth||'')+'" maxlength="4"></div>'+
+    '<div class="edit-row"><label>Death Year</label><input class="edit-input" id="e-death" value="'+escH(p.death||'')+'" maxlength="4" placeholder="blank if living"></div></div>'+
+    '<div class="edit-section">&#128247; Photo</div>'+
+    '<div class="edit-row"><label>Upload from device</label>'+
+    '<div style="display:flex;gap:8px;align-items:center">'+
+    '<div id="e-photo-preview" class="photo-preview">'+photoThumb+'</div>'+
+    '<label style="flex:1;padding:9px 12px;background:var(--lift);border:1px dashed var(--border-md);border-radius:9px;cursor:pointer;font-size:12px;color:var(--muted);text-align:center">'+
+    '&#128193; Choose image&hellip;<input type="file" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)"></label></div></div>'+
+    '<div class="edit-row"><label>Or paste URL</label><input class="edit-input" id="e-photo" value="'+escH(p.photo||'')+'" placeholder="https://&hellip;" oninput="updatePhotoPreview(this.value)"></div>'+
+    '<div class="edit-section">&#9760;&#65039; Grave &amp; Cemetery</div>'+
+    '<div style="font-size:11px;color:var(--faint);margin-bottom:10px;line-height:1.5">Fill in for deceased family members. GPS lets family find the grave on Google Maps.</div>'+
+    '<div class="edit-row"><label>Cemetery Name</label><input class="edit-input" id="e-cemetery" value="'+escH(p.cemetery||'')+'" placeholder="e.g. Pusara Aman, Choa Chu Kang"></div>'+
+    '<div class="edit-2col"><div class="edit-row"><label>Plot / Section</label><input class="edit-input" id="e-plot" value="'+escH(p.plot||'')+'" placeholder="e.g. Block D, Row 3"></div>'+
+    '<div class="edit-row"><label>GPS Coordinates <button onclick="openMapsForGPS()" style="padding:2px 6px;background:var(--lift);border:1px solid var(--border);border-radius:4px;cursor:pointer;font-size:10px;vertical-align:middle">&#128506;&#65039;</button></label>'+
+    '<input class="edit-input" id="e-gps" value="'+escH(p.gps||'')+'" placeholder="1.3521, 103.8198"></div></div>'+
+    '<div class="edit-section">Connections</div>'+
+    '<div class="edit-row"><label>Spouse / Partner</label><select class="edit-input" id="e-spouse"><option value="">&#8212; none &#8212;</option>'+spouseOpts+'</select></div>'+
+    '<div class="edit-row"><label>Parents\' couple <span style="font-size:9px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint)">(which couple\'s child are they?)</span></label>'+
+    '<select class="edit-input" id="e-couple"><option value="">&#8212; none / root &#8212;</option>'+coupleOpts+'</select></div>'+
+    '<div class="edit-row"><label>Force generation <span style="font-size:9px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint)">(override auto-row)</span></label>'+
+    '<select class="edit-input" id="e-forcegen"><option value="">&#8212; auto &#8212;</option>'+fgOpts+'</select></div>'+
+    '<div class="edit-section">Flags</div>'+
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">'+
+    '<input type="checkbox" id="e-ph"'+(p.placeholder?' checked':'')+' style="width:16px;height:16px;accent-color:var(--gold)">'+
+    '<label for="e-ph" style="font-size:13px;color:var(--muted);cursor:pointer">Unknown / placeholder child</label></div>'+
+    '<button class="edit-save" onclick="saveEdit('+p.id+')">Save changes</button>'+
+    '<button class="add-ph-btn" onclick="addPlaceholder('+p.id+')">+ Add unknown child under this person</button>'+
+    '<button class="edit-del" onclick="deleteP('+p.id+')">Remove from tree</button>';
+
+  document.getElementById('edit-panel').classList.add('open');
+}
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+
+function saveEdit(id){
+  const p=FAMILY.find(x=>x.id===id);if(!p)return;
+  p.name=document.getElementById('e-name').value.trim()||p.name;
+  p.role=document.getElementById('e-role').value.trim();
+  p.city=document.getElementById('e-city').value;
+  p.birth=document.getElementById('e-birth').value.trim();
+  p.death=document.getElementById('e-death').value.trim();
+  p.photo=document.getElementById('e-photo').value.trim();
+  p.cemetery=document.getElementById('e-cemetery').value.trim();
+  p.plot=document.getElementById('e-plot').value.trim();
+  p.gps=document.getElementById('e-gps').value.trim();
+  p.placeholder=document.getElementById('e-ph').checked;
+  const fgVal=document.getElementById('e-forcegen').value;
+  if(fgVal!=='')p.forceGen=parseInt(fgVal);else delete p.forceGen;
+  const cval=document.getElementById('e-couple').value;p.coupleId=cval||null;
+  const spouseVal=parseInt(document.getElementById('e-spouse').value)||null;
+  COUPLES=COUPLES.filter(c=>c.a!==id&&c.b!==id);
+  if(spouseVal){const[a,b]=[id,spouseVal].sort((x,y)=>x-y);const ex=COUPLES.find(c=>c.a===a&&c.b===b);if(!ex)COUPLES.push({id:nextCId(),a,b});}
+  filtered=[...FAMILY];layout=buildLayout(filtered);cardOffsets={};draw();showToast('Saved!');closeEdit();
+}
+
+function addPlaceholder(parentId){
+  const existingCouple=COUPLES.find(c=>c.a===parentId||c.b===parentId);
+  let coupleId=existingCouple?existingCouple.id:null;
+  if(!coupleId){coupleId=nextCId();COUPLES.push({id:coupleId,a:parentId,b:null});}
+  const ph={id:nextId(),name:'Unknown',role:'',city:'',birth:'',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId,placeholder:true};
+  FAMILY.push(ph);filtered=[...FAMILY];layout=buildLayout(filtered);draw();showToast('Placeholder added');closeEdit();
+}
+function deleteP(id){if(!confirm('Remove from tree?'))return;FAMILY=FAMILY.filter(p=>p.id!==id);filtered=filtered.filter(p=>p.id!==id);layout=buildLayout(filtered);draw();closeEdit();showToast('Removed.');}
+function closeEdit(){document.getElementById('edit-panel').classList.remove('open');}
+function addNewMember(){const newP={id:nextId(),name:'New Person',role:'',city:'Singapore',birth:'',death:'',cemetery:'',plot:'',gps:'',photo:'',coupleId:null,placeholder:false};FAMILY.push(newP);filtered=[...FAMILY];layout=buildLayout(filtered);draw();openEdit(newP);}
+
+// ════════════════ CANVAS ════════════════
+function loadImg(url){if(!url||imgCache[url]===null)return null;if(imgCache[url] instanceof HTMLImageElement)return imgCache[url];if(imgCache[url]==='loading')return null;imgCache[url]='loading';const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{imgCache[url]=img;draw();};img.onerror=()=>{imgCache[url]=null;};img.src=url;return null;}
+function rrect(x,y,w,h,r,dash){if(dash)ctx.setLineDash([6/zoom,4/zoom]);else ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();}
+function tr(text,maxW){if(ctx.measureText(text).width<=maxW)return text;while(text.length>0&&ctx.measureText(text+'\u2026').width>maxW)text=text.slice(0,-1);return text+'\u2026';}
+
+function draw(){
+  if(view!=='tree')return;
+  const wrap=document.getElementById('cw');
+  cv.width=wrap.clientWidth;cv.height=wrap.clientHeight||600;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(!filtered.length)return;
+  const{pos}=layout;
+  const ids=new Set(filtered.map(p=>p.id));
+  const bl=ME?bloodline(ME.id):new Set(FAMILY.map(p=>p.id));
+  const CI=gCI();
+  ctx.save();
+  ctx.translate(cv.width/2+panX,80+panY);
+  ctx.scale(zoom,zoom);
+  function rpos(id){if(!pos[id])return null;const o=cardOffsets[id]||{dx:0,dy:0};return{x:pos[id].x+o.dx,y:pos[id].y+o.dy,g:pos[id].g};}
+
+  // Marriage lines
+  COUPLES.forEach(c=>{
+    const pa=rpos(c.a),pb=c.b?rpos(c.b):null;if(!pa||!pb)return;
+    const inBl=bl.has(c.a)||bl.has(c.b);const alpha=inBl?0.85:0.20;
+    ctx.setLineDash([]);
+    ctx.strokeStyle='rgba(184,135,74,'+alpha+')';ctx.lineWidth=2/zoom;
+    if(pa.g===pb.g){
+      // Same row: horizontal bar + diamond + drop line
+      const x1=pa.x+NW,y1=pa.y+NH/2,x2=pb.x,y2=pb.y+NH/2;
+      const mx=(x1+x2)/2,my=y1,ds=5.5/zoom;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+      ctx.fillStyle='rgba(184,135,74,'+alpha+')';
+      ctx.beginPath();ctx.moveTo(mx,my-ds);ctx.lineTo(mx+ds,my);ctx.lineTo(mx,my+ds);ctx.lineTo(mx-ds,my);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(139,94,60,'+(alpha*.55)+')';ctx.lineWidth=1.5/zoom;
+      ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx,pa.y+NH+VGAP*.46);ctx.stroke();
+    } else {
+      // Different rows: L-shaped dashed connector
+      const upper=pa.g<pb.g?pa:pb,lower=pa.g<pb.g?pb:pa;
+      const x1=upper.x+NW,y1=upper.y+NH/2,x2=lower.x+NW/2,y2=lower.y;
+      const ds=5/zoom;
+      ctx.setLineDash([5/zoom,3/zoom]);
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.lineTo(x2,y2);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='rgba(184,135,74,'+alpha+')';
+      ctx.beginPath();ctx.moveTo(x2,y1-ds);ctx.lineTo(x2+ds,y1);ctx.lineTo(x2,y1+ds);ctx.lineTo(x2-ds,y1);ctx.closePath();ctx.fill();
+    }
+  });
+
+  // Child lines
+  ctx.setLineDash([]);
+  filtered.forEach(p=>{
+    if(!p.coupleId||!pos[p.id])return;
+    const c=CI[p.coupleId];if(!c)return;
+    const par=[c.a,c.b].filter(pid=>pid&&ids.has(pid)&&rpos(pid));if(!par.length)return;
+    const inBl=bl.has(p.id);
+    let sx,sy;
+    if(par.length===2){const pa=rpos(par[0]),pb=rpos(par[1]);if(pa.g===pb.g){sx=(pa.x+NW+pb.x)/2;sy=pa.y+NH/2;}else{sx=rpos(par[0]).x+NW/2;sy=rpos(par[0]).y+NH;}}
+    else{sx=rpos(par[0]).x+NW/2;sy=rpos(par[0]).y+NH;}
+    const cp=rpos(p.id);const tx=cp.x+NW/2,ty=cp.y,midY=(sy+ty)/2;
+    ctx.strokeStyle=inBl?'rgba(139,94,60,0.45)':'rgba(139,94,60,0.11)';ctx.lineWidth=1.5/zoom;
+    ctx.beginPath();ctx.moveTo(sx,midY);ctx.lineTo(tx,midY);ctx.lineTo(tx,ty);ctx.stroke();
+  });
+
+  // Cards
+  filtered.forEach(p=>{
+    if(!pos[p.id])return;
+    const cp=rpos(p.id);const x=cp.x,y=cp.y,w=NW,h=NH;
+    const col=gc(p);
+    const isMe=ME&&p.id===ME.id,isH=hov===p.id,inBl=bl.has(p.id),isPh=!!p.placeholder;
+    const r=10/zoom;
+    ctx.globalAlpha=inBl?1:(isPh?.5:.28);
+    if(isMe){ctx.shadowColor='rgba(184,135,74,.4)';ctx.shadowBlur=20/zoom;}
+    else if(isH&&adminUnlocked){ctx.shadowColor='rgba(184,135,74,.3)';ctx.shadowBlur=12/zoom;}
+    else if(isH){ctx.shadowColor='rgba(30,28,23,.10)';ctx.shadowBlur=10/zoom;ctx.shadowOffsetY=2/zoom;}
+    rrect(x,y,w,h,r,isPh);
+    ctx.fillStyle=isMe?'#FBF3E6':isPh?'#F4F2ED':isH?col.bg:'#FDFAF6';ctx.fill();
+    ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    ctx.strokeStyle=isMe?'#B8874A':isPh?'#BBBBBB':isH?(adminUnlocked?'#B8874A':col.dot):'rgba(60,45,20,.10)';
+    ctx.lineWidth=(isMe?2:isH?1.5:.75)/zoom;ctx.stroke();ctx.setLineDash([]);
+    if(adminUnlocked&&isH&&!isPh){ctx.fillStyle='rgba(184,135,74,0.9)';ctx.beginPath();ctx.arc(x+w-14/zoom,y+h-14/zoom,8/zoom,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font=(9/zoom)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('\u270E',x+w-14/zoom,y+h-14/zoom);}
+    const avR=22/zoom,avX=x+28/zoom,avY=y+h/2;
+    ctx.save();ctx.beginPath();ctx.arc(avX,avY,avR,0,Math.PI*2);ctx.clip();
+    const img=p.photo?loadImg(p.photo):null;
+    if(img){ctx.drawImage(img,avX-avR,avY-avR,avR*2,avR*2);}
+    else{ctx.fillStyle=col.bg;ctx.fillRect(avX-avR,avY-avR,avR*2,avR*2);ctx.fillStyle=col.txt;ctx.font='600 '+(isPh?16:14)/zoom+'px Cormorant Garamond,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(isPh?'?':ini(p.name),avX,avY);}
+    ctx.restore();
+    ctx.beginPath();ctx.arc(avX,avY,avR,0,Math.PI*2);ctx.strokeStyle=isMe?'rgba(184,135,74,.8)':isPh?'rgba(170,170,170,.5)':col.dot+'44';ctx.lineWidth=(isMe?1.5:.5)/zoom;ctx.stroke();
+    const tx2=x+58/zoom,mw=w-64/zoom;
+    ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    if(isPh){ctx.fillStyle='#AAAAAA';ctx.font='400 '+(12/zoom)+'px Cormorant Garamond,serif';ctx.fillText('Unknown',tx2,y+h/2-4/zoom);ctx.font='400 '+(10/zoom)+'px Cormorant Garamond,serif';ctx.fillText('Tap to claim',tx2,y+h/2+10/zoom);}
+    else{
+      ctx.fillStyle=isMe?'#7C5030':'#1E1C17';ctx.font='600 '+(12.5/zoom)+'px Cormorant Garamond,serif';
+      ctx.fillText(tr(p.name.split(/\s+/).slice(0,3).join(' '),mw),tx2,y+h/2-14/zoom);
+      ctx.fillStyle='#A09880';ctx.font='400 '+(10.5/zoom)+'px Cormorant Garamond,serif';
+      if(p.role)ctx.fillText(tr(p.role,mw),tx2,y+h/2+1/zoom);
+      const sub=[yr(p.birth),p.city].filter(Boolean).join(' \u00B7 ');
+      if(sub){ctx.fillStyle=isMe?'#B8874A':col.dot;ctx.font='400 '+(10/zoom)+'px Cormorant Garamond,serif';ctx.fillText(tr(sub,mw),tx2,y+h/2+15/zoom);}
+      if(ME&&!isMe){const rel=getRelationship(ME.id,p.id);if(rel){ctx.fillStyle='rgba(160,152,128,0.75)';ctx.font='400 '+(9.5/zoom)+'px Cormorant Garamond,serif';ctx.fillText(tr(rel,mw),tx2,y+h/2+28/zoom);}}
+    }
+    if(isMe){const bw=32/zoom,bh=14/zoom,bx=x+w-bw-5/zoom,by2=y+5/zoom;ctx.fillStyle='#B8874A';ctx.beginPath();ctx.roundRect(bx,by2,bw,bh,3/zoom);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 '+(8/zoom)+'px Cormorant Garamond,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('YOU',bx+bw/2,by2+bh/2);}
+    ctx.globalAlpha=1;
+  });
+  ctx.restore();
+}
+
+// ════════════════ INTERACTION ════════════════
+let dragCard=null,dcsx,dcsy,dcox,dcoy;
+function canvasXY(mx,my){const r=document.getElementById('cw').getBoundingClientRect();return{wx:(mx-r.left-cv.width/2-panX)/zoom,wy:(my-r.top-80-panY)/zoom};}
+function nodeAt(mx,my){if(!layout)return null;const{wx,wy}=canvasXY(mx,my);const{pos}=layout;for(const p of filtered){const pv=pos[p.id];if(!pv)continue;const o=cardOffsets[p.id]||{dx:0,dy:0};if(wx>=pv.x+o.dx&&wx<=pv.x+o.dx+NW&&wy>=pv.y+o.dy&&wy<=pv.y+o.dy+NH)return p;}return null;}
+const cw=document.getElementById('cw');
+cw.addEventListener('mousedown',e=>{const p=nodeAt(e.clientX,e.clientY);lmx=e.clientX;lmy=e.clientY;if(e.altKey&&p&&!p.placeholder){dragCard=p;if(!cardOffsets[p.id])cardOffsets[p.id]={dx:0,dy:0};dcox=cardOffsets[p.id].dx;dcoy=cardOffsets[p.id].dy;dcsx=e.clientX;dcsy=e.clientY;cw.style.cursor='move';return;}drag=true;cw.style.cursor='grabbing';});
+cw.addEventListener('mousemove',e=>{if(dragCard){if(!cardOffsets[dragCard.id])cardOffsets[dragCard.id]={dx:0,dy:0};cardOffsets[dragCard.id].dx=dcox+(e.clientX-dcsx)/zoom;cardOffsets[dragCard.id].dy=dcoy+(e.clientY-dcsy)/zoom;draw();return;}if(drag){panX+=e.clientX-lmx;panY+=e.clientY-lmy;lmx=e.clientX;lmy=e.clientY;draw();return;}const p=nodeAt(e.clientX,e.clientY);const nh=p?p.id:null;if(nh!==hov){hov=nh;cw.style.cursor=e.altKey&&hov?'move':hov?'pointer':'grab';draw();}else if(e.altKey&&hov)cw.style.cursor='move';});
+cw.addEventListener('mouseup',e=>{const wasDragCard=!!dragCard,moved=Math.abs(e.clientX-lmx)>4||Math.abs(e.clientY-lmy)>4;dragCard=null;drag=false;cw.style.cursor=hov?'pointer':'grab';if(!wasDragCard&&!moved){const p=nodeAt(e.clientX,e.clientY);if(p){if(adminUnlocked)openEdit(p);else showDetail(p);}}});
+cw.addEventListener('mouseleave',()=>{drag=false;dragCard=null;});
+cw.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.2,Math.min(3,zoom*(e.deltaY>0?.88:1.12)));draw();},{passive:false});
+window.addEventListener('keydown',e=>{if(e.key==='Alt'&&hov)cw.style.cursor='move';});
+window.addEventListener('keyup',e=>{if(e.key==='Alt')cw.style.cursor=hov?'pointer':'grab';});
+cw.addEventListener('touchstart',e=>{if(e.touches.length===1){drag=true;lmx=e.touches[0].clientX;lmy=e.touches[0].clientY;}},{passive:true});
+cw.addEventListener('touchmove',e=>{e.preventDefault();if(drag&&e.touches.length===1){panX+=e.touches[0].clientX-lmx;panY+=e.touches[0].clientY-lmy;lmx=e.touches[0].clientX;lmy=e.touches[0].clientY;draw();}},{passive:false});
+cw.addEventListener('touchend',()=>{drag=false;});
+function centerMe(){if(!ME||!layout.pos[ME.id])return;const p=layout.pos[ME.id];panX=-p.x*zoom;panY=-p.y*zoom+80;draw();}
+function resetLayout(){cardOffsets={};filtered=[...FAMILY];layout=buildLayout(filtered);draw();showToast('Layout reset');}
+
+// ════════════════ DETAIL PANEL ════════════════
+function showDetail(p){
+  if(adminUnlocked){openEdit(p);return;}
+  const col=gc(p);const BI=gBI();const CI=gCI();
+  const c=p.coupleId?CI[p.coupleId]:null;
+  const parents=c?[c.a,c.b].filter(pid=>pid&&BI[pid]).map(pid=>BI[pid]):[];
+  const children=FAMILY.filter(ch=>{const cc=ch.coupleId?CI[ch.coupleId]:null;return cc&&(cc.a===p.id||cc.b===p.id);});
+  const spc=COUPLES.find(cc=>(cc.a===p.id&&cc.b)||(cc.b===p.id&&cc.a));
+  const sp=spc?(spc.a===p.id?BI[spc.b]:BI[spc.a]):null;
+  const isMe=ME&&p.id===ME.id;
+  const relLabel=ME&&!isMe?getRelationship(ME.id,p.id):null;
+  const by=yr(p.birth),age=by&&!p.death?new Date().getFullYear()-parseInt(by):null;
+  if(p.placeholder){
+    document.getElementById('detail-body').innerHTML='<div class="detail-av" style="background:#F0EEE9;color:#AAAAAA;font-size:32px">?</div><div class="detail-name">Unknown family member</div><div class="detail-role">'+(parents.length?'Child of '+parents.map(q=>sn(q.name)).join(' &amp; '):'Unconnected')+'</div><div class="detail-div"></div><p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px">This is a placeholder for a family member we know exists but haven\'t identified yet.</p><button class="claim-btn" onclick="claimPlaceholder('+p.id+')">&#128075; That\'s me &mdash; claim this card</button>';
+    document.getElementById('detail').classList.add('open');return;
+  }
+  const avHtml=p.photo?'<div class="detail-av"><img src="'+p.photo+'" alt="'+escH(p.name)+'"></div>':'<div class="detail-av" style="background:'+col.bg+';color:'+col.txt+'">'+ini(p.name)+'</div>';
+  let html=avHtml+(isMe?'<div class="detail-you">&#11088; That\'s you</div>':'')+
+    (relLabel?'<div class="detail-rel"><span>Your '+relLabel+'</span></div>':'')+
+    '<div class="detail-name">'+escH(p.name)+'</div>'+
+    '<div class="detail-role">'+(p.role||'Family member')+'</div>'+
+    '<div class="detail-div"></div>';
+  if(p.city)html+='<div class="detail-row"><div class="detail-lbl">Location</div><div class="detail-val">'+escH(p.city)+'</div></div>';
+  if(by)html+='<div class="detail-row"><div class="detail-lbl">Born</div><div class="detail-val">'+by+(age?' &middot; '+age+' years old':'')+'</div></div>';
+  if(p.death)html+='<div class="detail-row"><div class="detail-lbl">Passed</div><div class="detail-val">'+escH(p.death)+'</div></div>';
+  if(p.cemetery)html+='<div class="detail-row"><div class="detail-lbl">Resting place</div><div class="detail-val">'+escH(p.cemetery)+(p.plot?' &mdash; '+escH(p.plot):'')+
+    (p.gps?'<br><a href="https://maps.google.com/?q='+encodeURIComponent(p.gps)+'" target="_blank">&#128205; Open in Maps</a>':'')+
+    '</div></div>';
+  if(sp)html+='<div class="detail-row"><div class="detail-lbl">Spouse</div><div class="detail-val"><span class="chip" onclick="showDetail(gBI()['+sp.id+'])">'+escH(sn(sp.name))+'</span></div></div>';
+  if(parents.length)html+='<div class="detail-row"><div class="detail-lbl">Parents</div><div class="detail-val">'+parents.map(q=>'<span class="chip" onclick="showDetail(gBI()['+q.id+'])">'+escH(sn(q.name))+'</span>').join('')+'</div></div>';
+  if(children.length)html+='<div class="detail-row"><div class="detail-lbl">Children</div><div class="detail-val">'+children.map(q=>'<span class="chip" onclick="showDetail(gBI()['+q.id+'])">'+escH(sn(q.name))+'</span>').join('')+'</div></div>';
+  document.getElementById('detail-body').innerHTML=html;
+  document.getElementById('detail').classList.add('open');
+}
+function closeDetail(){document.getElementById('detail').classList.remove('open');}
+
+// ════════════════ LIST VIEW ════════════════
+function renderList(){
+  const g=document.getElementById('card-grid');g.innerHTML='';
+  const bl=ME?bloodline(ME.id):new Set(FAMILY.map(p=>p.id));
+  [...filtered].sort((a,b)=>ME&&a.id===ME.id?-1:ME&&b.id===ME.id?1:0).forEach(p=>{
+    const col=gc(p),by=yr(p.birth),isMe=ME&&p.id===ME.id,isPh=!!p.placeholder;
+    const rel=ME&&!isMe?getRelationship(ME.id,p.id):null;
+    const d=document.createElement('div');d.className='card'+(isMe?' me':'')+(isPh?' ph':'');d.style.opacity=bl.has(p.id)?'1':'0.36';d.onclick=()=>showDetail(p);
+    const av=p.photo?'<div class="card-av"><img src="'+p.photo+'"></div>':'<div class="card-av" style="background:'+col.bg+';color:'+col.txt+'">'+(isPh?'?':ini(p.name))+'</div>';
+    d.innerHTML=av+'<div class="card-name">'+(isPh?'Unknown':escH(sn(p.name)))+'</div><div class="card-dates">'+(by||'&mdash;')+(p.death?' &ndash; '+p.death:'')+'</div><div class="card-role">'+(p.role||'')+'</div>'+(p.city?'<div class="card-city">'+escH(p.city)+'</div>':'')+(rel?'<div class="card-rel">'+rel+'</div>':'')+(isMe?'<div class="card-you">&#11088; You</div>':'')+(isPh?'<div class="card-you" style="color:var(--faint)">Tap to claim</div>':'');
+    g.appendChild(d);
+  });
+}
+
+// ════════════════ FILTER + VIEW ════════════════
+function doFilter(q){const s=q.toLowerCase();filtered=FAMILY.filter(p=>p.name.toLowerCase().includes(s)||(p.role||'').toLowerCase().includes(s)||(p.city||'').toLowerCase().includes(s));layout=buildLayout(filtered);view==='tree'?draw():renderList();}
+function setView(v){view=v;cv.style.display=v==='tree'?'block':'none';document.getElementById('cw').style.display=v==='tree'?'block':'none';document.getElementById('lv').style.display=v==='list'?'block':'none';document.getElementById('bt-tree').classList.toggle('on',v==='tree');document.getElementById('bt-list').classList.toggle('on',v==='list');v==='tree'?draw():renderList();}
+
+// ════════════════ PENDING + PROFILE ════════════════
+function openProfile(){document.getElementById('modal-title').textContent='Your Profile';document.getElementById('modal-body').innerHTML='<div style="text-align:center;padding:16px 0 22px"><div style="font-size:34px;margin-bottom:12px">'+ini(ME.name)+'</div><div style="font-family:Cormorant Garamond,serif;font-size:20px;margin-bottom:5px">'+escH(ME.name)+'</div><div style="font-size:13px;color:var(--faint);margin-bottom:24px">'+(ME.role||'')+(ME.city?' &middot; '+ME.city:'')+'</div><button class="btn-ghost" onclick="logout()">Switch user</button></div>';document.getElementById('modal-bg').classList.add('open');}
+function openPending(){document.getElementById('modal-title').textContent='Pending approvals ('+PENDING.length+')';let html=PENDING.map((p,i)=>{const badge=p._bs>1?'<span style="font-size:10px;color:var(--gold);font-weight:600;margin-left:5px">BATCH '+(p._bi+1)+'/'+p._bs+'</span>':'';return'<div class="mem-row"><div style="flex:1"><div class="mem-name">'+escH(p.name)+badge+'</div><div class="mem-info">'+(p.role||'')+(p.city?' &middot; '+p.city:'')+'</div></div><button class="tb-btn" style="font-size:11px;padding:4px 9px;color:var(--sg);border-color:var(--sg)" onclick="approve('+i+')">Approve</button><button class="mem-del" onclick="reject('+i+')">&#10005;</button></div>';}).join('');document.getElementById('modal-body').innerHTML='<div class="mem-list">'+(html||'<div style="color:var(--faint);font-size:13px">No pending approvals.</div>')+'</div>';document.getElementById('modal-bg').classList.add('open');}
+function approve(i){const p=PENDING[i];delete p._bid;delete p._bi;delete p._bs;FAMILY.push(p);PENDING.splice(i,1);filtered=[...FAMILY];layout=buildLayout(filtered);draw();updateBadge();openPending();showToast(sn(p.name)+' approved!');}
+function reject(i){PENDING.splice(i,1);updateBadge();openPending();showToast('Rejected.');}
+function closePending(){document.getElementById('modal-bg').classList.remove('open');}
+function logout(){closePending();ME=null;adminUnlocked=false;document.getElementById('lock-btn').textContent='\u{1F512}';document.getElementById('lock-btn').classList.remove('unlocked');document.getElementById('bt-add').style.display='none';document.getElementById('app').classList.remove('on');document.getElementById('s-login').classList.remove('out');document.getElementById('step-pick').classList.remove('active');document.getElementById('step-pass').classList.add('active');document.getElementById('inp-pass').value='';document.getElementById('bt-pending').style.display='none';}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+window.addEventListener('resize',()=>{if(view==='tree')draw();});
+document.getElementById('inp-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doPasscode();});
+document.getElementById('unlock-inp').addEventListener('keydown',e=>{if(e.key==='Enter')doUnlock();});
+</script>
+</body>
+</html>
